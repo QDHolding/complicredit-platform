@@ -1,0 +1,246 @@
+import { drizzle } from "drizzle-orm/mysql2";
+import { vendors, fundingOpportunities } from "./drizzle/schema.js";
+
+const db = drizzle(process.env.DATABASE_URL);
+
+const vendorData = [
+  {
+    name: "Uline",
+    description: "Business supplies and shipping materials with net-30 terms for established businesses",
+    category: "Office Supplies",
+    websiteUrl: "https://www.uline.com",
+    minCreditScore: 0,
+    requiresEin: 1,
+    requiresBusinessLicense: 0,
+    minMonthsInBusiness: 0,
+    minAnnualRevenue: 0,
+    creditLimit: "Up to $5,000",
+    benefits: "Easy approval, reports to D&B, builds business credit",
+    applicationUrl: "https://www.uline.com/CustomerService/AccountApplication",
+    isActive: 1,
+  },
+  {
+    name: "Quill",
+    description: "Office supplies with net-30 terms, great for credit building",
+    category: "Office Supplies",
+    websiteUrl: "https://www.quill.com",
+    minCreditScore: 0,
+    requiresEin: 1,
+    requiresBusinessLicense: 0,
+    minMonthsInBusiness: 0,
+    minAnnualRevenue: 0,
+    creditLimit: "$500-$2,500",
+    benefits: "Reports to major bureaus, easy approval process",
+    applicationUrl: "https://www.quill.com/credit",
+    isActive: 1,
+  },
+  {
+    name: "Grainger",
+    description: "Industrial supplies with net-30 payment terms",
+    category: "Industrial Supplies",
+    websiteUrl: "https://www.grainger.com",
+    minCreditScore: 60,
+    requiresEin: 1,
+    requiresBusinessLicense: 1,
+    minMonthsInBusiness: 6,
+    minAnnualRevenue: 50000,
+    creditLimit: "$2,500-$10,000",
+    benefits: "Reports to D&B, higher credit limits available",
+    applicationUrl: "https://www.grainger.com/content/credit-application",
+    isActive: 1,
+  },
+  {
+    name: "Home Depot Pro",
+    description: "Commercial credit account for contractors and businesses",
+    category: "Construction & Hardware",
+    websiteUrl: "https://www.homedepot.com/c/Pro_Account",
+    minCreditScore: 65,
+    requiresEin: 1,
+    requiresBusinessLicense: 0,
+    minMonthsInBusiness: 12,
+    minAnnualRevenue: 100000,
+    creditLimit: "$5,000-$50,000",
+    benefits: "Flexible payment terms, volume discounts",
+    applicationUrl: "https://www.homedepot.com/c/Pro_Account_Application",
+    isActive: 1,
+  },
+  {
+    name: "Amazon Business",
+    description: "Business purchasing with payment terms available",
+    category: "General Merchandise",
+    websiteUrl: "https://www.amazon.com/business",
+    minCreditScore: 70,
+    requiresEin: 1,
+    requiresBusinessLicense: 0,
+    minMonthsInBusiness: 12,
+    minAnnualRevenue: 250000,
+    creditLimit: "$10,000-$100,000",
+    benefits: "Wide product selection, fast shipping, business analytics",
+    applicationUrl: "https://www.amazon.com/business/register",
+    isActive: 1,
+  },
+  {
+    name: "Staples Business Advantage",
+    description: "Office supplies and technology with credit terms",
+    category: "Office Supplies",
+    websiteUrl: "https://www.staplesadvantage.com",
+    minCreditScore: 55,
+    requiresEin: 1,
+    requiresBusinessLicense: 0,
+    minMonthsInBusiness: 6,
+    minAnnualRevenue: 25000,
+    creditLimit: "$1,000-$5,000",
+    benefits: "Reports to credit bureaus, dedicated account manager",
+    applicationUrl: "https://www.staplesadvantage.com/credit",
+    isActive: 1,
+  },
+];
+
+const fundingData = [
+  {
+    name: "SBA Microloan Program",
+    description: "Small loans up to $50,000 for small businesses and startups",
+    type: "loan",
+    provider: "U.S. Small Business Administration",
+    amount: "Up to $50,000",
+    minAmount: 500,
+    maxAmount: 50000,
+    eligibleStates: "All states",
+    eligibleIndustries: "All industries",
+    minCreditScore: 60,
+    maxAnnualRevenue: null,
+    minAnnualRevenue: 0,
+    requiresCompliance: 1,
+    applicationUrl: "https://www.sba.gov/funding-programs/loans/microloans",
+    deadline: "Rolling applications",
+    requirements: "Business plan, financial statements, collateral may be required",
+    benefits: "Lower interest rates, flexible terms, business assistance",
+    isActive: 1,
+  },
+  {
+    name: "State Small Business Credit Initiative",
+    description: "State-level funding programs for small businesses",
+    type: "grant",
+    provider: "U.S. Treasury Department",
+    amount: "$5,000-$100,000",
+    minAmount: 5000,
+    maxAmount: 100000,
+    eligibleStates: "Varies by state",
+    eligibleIndustries: "All industries",
+    minCreditScore: 0,
+    maxAnnualRevenue: 5000000,
+    minAnnualRevenue: 0,
+    requiresCompliance: 1,
+    applicationUrl: "https://home.treasury.gov/policy-issues/small-business-programs/state-small-business-credit-initiative-ssbci",
+    deadline: "Varies by state",
+    requirements: "Varies by state program",
+    benefits: "No repayment required, supports underserved communities",
+    isActive: 1,
+  },
+  {
+    name: "Economic Development Administration Grants",
+    description: "Grants for businesses in economically distressed areas",
+    type: "grant",
+    provider: "U.S. Department of Commerce",
+    amount: "$100,000-$3,000,000",
+    minAmount: 100000,
+    maxAmount: 3000000,
+    eligibleStates: "All states",
+    eligibleIndustries: "Manufacturing, Technology, Infrastructure",
+    minCreditScore: 0,
+    maxAnnualRevenue: null,
+    minAnnualRevenue: 100000,
+    requiresCompliance: 1,
+    applicationUrl: "https://www.eda.gov/funding/programs",
+    deadline: "Quarterly deadlines",
+    requirements: "Detailed project proposal, economic impact analysis, matching funds",
+    benefits: "Large funding amounts, supports job creation",
+    isActive: 1,
+  },
+  {
+    name: "Business Line of Credit",
+    description: "Revolving credit line for working capital needs",
+    type: "credit_line",
+    provider: "Various Lenders",
+    amount: "$10,000-$250,000",
+    minAmount: 10000,
+    maxAmount: 250000,
+    eligibleStates: "All states",
+    eligibleIndustries: "All industries",
+    minCreditScore: 70,
+    maxAnnualRevenue: null,
+    minAnnualRevenue: 100000,
+    requiresCompliance: 1,
+    applicationUrl: "#",
+    deadline: "Rolling applications",
+    requirements: "Good credit history, 2+ years in business, financial statements",
+    benefits: "Flexible access to funds, only pay interest on what you use",
+    isActive: 1,
+  },
+  {
+    name: "Women-Owned Small Business Federal Contracting",
+    description: "Set-aside contracts for women-owned businesses",
+    type: "grant",
+    provider: "U.S. Small Business Administration",
+    amount: "Varies by contract",
+    minAmount: 0,
+    maxAmount: null,
+    eligibleStates: "All states",
+    eligibleIndustries: "All industries",
+    minCreditScore: 0,
+    maxAnnualRevenue: null,
+    minAnnualRevenue: 0,
+    requiresCompliance: 1,
+    applicationUrl: "https://www.sba.gov/federal-contracting/contracting-assistance-programs/women-owned-small-business-federal-contracting-program",
+    deadline: "Rolling applications",
+    requirements: "51% owned by women, WOSB certification",
+    benefits: "Access to federal contracts, business development support",
+    isActive: 1,
+  },
+  {
+    name: "Minority Business Development Agency Grants",
+    description: "Grants and support for minority-owned businesses",
+    type: "grant",
+    provider: "U.S. Department of Commerce",
+    amount: "$50,000-$500,000",
+    minAmount: 50000,
+    maxAmount: 500000,
+    eligibleStates: "All states",
+    eligibleIndustries: "All industries",
+    minCreditScore: 0,
+    maxAnnualRevenue: 10000000,
+    minAnnualRevenue: 0,
+    requiresCompliance: 1,
+    applicationUrl: "https://www.mbda.gov",
+    deadline: "Varies by program",
+    requirements: "Minority ownership, business plan, financial projections",
+    benefits: "Business consulting, access to capital, networking opportunities",
+    isActive: 1,
+  },
+];
+
+async function seedDatabase() {
+  try {
+    console.log("Seeding vendors...");
+    
+    for (const vendor of vendorData) {
+      await db.insert(vendors).values(vendor);
+      console.log(`✓ Added vendor: ${vendor.name}`);
+    }
+
+    console.log("\nSeeding funding opportunities...");
+    
+    for (const funding of fundingData) {
+      await db.insert(fundingOpportunities).values(funding);
+      console.log(`✓ Added funding: ${funding.name}`);
+    }
+
+    console.log("\n✅ Database seeded successfully!");
+    process.exit(0);
+  } catch (error) {
+    console.error("❌ Error seeding database:", error);
+    process.exit(1);
+  }
+}
+
+seedDatabase();
